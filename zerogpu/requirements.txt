@@ -1,0 +1,6 @@
+spaces
+torch>=2.8
+diffusers
+transformers
+accelerate
+Pillow
