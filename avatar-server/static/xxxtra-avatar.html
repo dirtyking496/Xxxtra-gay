@@ -37,7 +37,7 @@ input[type=file]{display:none}.styles{display:grid;grid-template-columns:1fr 1fr
 <div class="tag">Aperçu du portrait</div>
 <div class="stage" id="stage"><div class="placeholder" id="placeholder"><strong>Ajoute une photo pour commencer</strong>JPG, PNG ou WebP · maximum 15 Mo</div><canvas id="canvas" hidden></canvas></div>
 <div class="actions"><label class="filebtn" for="photo">Importer une photo</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><button id="reset" disabled>Réinitialiser</button><button class="primary" id="download" disabled>Exporter PNG</button></div>
-<div class="control"><label for="compare">Comparaison avant / après <span id="compareVal">100 %</span></label><input id="compare" type="range" min="0" max="100" value="100" disabled></div>
+<div class="control"><label for="compare">Comparaison avant / après <span id="compareVal">50 % avant</span></label><input id="compare" type="range" min="0" max="100" value="50" disabled></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </section>
 <aside class="panel">
@@ -76,21 +76,38 @@ function values(){return {brightness:+$('brightness').value,contrast:+$('contras
 function setPreset(name){selected=name;document.querySelectorAll('.style').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===name)));const p=presets[name];for(const k of ['brightness','contrast','saturation','warmth'])$(k).value=p[k];render()}
 function render(){
  if(!image)return;
- const max=1200,scale=Math.min(1,max/Math.max(image.width,image.height));canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
- const v=values(),p=presets[selected];$('brightnessOut').value=v.brightness;$('contrastOut').value=v.contrast;$('saturationOut').value=v.saturation;$('warmthOut').value=v.warmth;
- ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.filter='brightness('+v.brightness+'%) contrast('+v.contrast+'%) saturate('+v.saturation+'%) sepia('+Math.max(0,v.warmth)/100+') hue-rotate('+(-v.warmth/3)+'deg)';
- ctx.drawImage(image,0,0,canvas.width,canvas.height);ctx.filter='none';
+ const max=1200,scale=Math.min(1,max/Math.max(image.width,image.height));
+ canvas.width=Math.max(1,Math.round(image.width*scale));
+ canvas.height=Math.max(1,Math.round(image.height*scale));
+ const v=values(),p=presets[selected];
+ $('brightnessOut').value=v.brightness;
+ $('contrastOut').value=v.contrast;
+ $('saturationOut').value=v.saturation;
+ $('warmthOut').value=v.warmth;
+ // Build the fully edited image off-screen.
+ const edited=document.createElement('canvas');
+ edited.width=canvas.width;edited.height=canvas.height;
+ const ec=edited.getContext('2d');
+ ec.filter='brightness('+v.brightness+'%) contrast('+v.contrast+'%) saturate('+v.saturation+'%) sepia('+Math.max(0,v.warmth)/100+') hue-rotate('+(-v.warmth/3)+'deg)';
+ ec.drawImage(image,0,0,edited.width,edited.height);
+ ec.filter='none';
+ ec.fillStyle=p.overlay;
+ ec.fillRect(0,0,edited.width,edited.height);
+ // Show edited image on the right; reveal the untouched original on the left.
  const split=Math.round(canvas.width*(+compare.value/100));
- const data=ctx.getImageData(0,0,canvas.width,canvas.height);
- // Apply a subtle style tint only to the edited portion; keep the left side as original for comparison.
- const originalCanvas=document.createElement('canvas');originalCanvas.width=canvas.width;originalCanvas.height=canvas.height;
- const oc=originalCanvas.getContext('2d');oc.drawImage(image,0,0,canvas.width,canvas.height);
- const edited=ctx.getImageData(0,0,canvas.width,canvas.height);
- const tint=document.createElement('canvas');tint.width=canvas.width;tint.height=canvas.height;const tc=tint.getContext('2d');tc.putImageData(edited,0,0);tc.fillStyle=p.overlay;tc.fillRect(0,0,canvas.width,canvas.height);
- ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(originalCanvas,0,0);ctx.save();ctx.beginPath();ctx.rect(0,0,split,canvas.height);ctx.clip();ctx.drawImage(tint,0,0);ctx.restore();
- ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(split-1,0,2,canvas.height);
- $('compareVal').textContent=compare.value+' %';canvas.hidden=false;placeholder.hidden=true;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(edited,0,0);
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(0,0,split,canvas.height);
+ ctx.clip();
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ ctx.restore();
+ ctx.fillStyle='rgba(255,255,255,.95)';
+ ctx.fillRect(Math.max(0,split-1),0,2,canvas.height);
+ $('compareVal').textContent=compare.value+' % avant';
+ canvas.hidden=false;
+ placeholder.hidden=true;
 }
 photo.addEventListener('change',()=>{
  const file=photo.files&&photo.files[0];if(!file)return;
