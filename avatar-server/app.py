@@ -6,10 +6,10 @@ from typing import Any
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps
 
-app = FastAPI(title="XXXTRA Avatar API", version="2.0.0")
+app = FastAPI(title="XXXTRA Avatar API", version="2.1.0")\n\nEDITOR_FILE = os.path.join(os.path.dirname(__file__), "static", "xxxtra-avatar.html")\n\n\n@app.get("/", include_in_schema=False)\n@app.get("/editor", include_in_schema=False)\ndef avatar_editor():\n    """Serve the no-account, browser-local photo editor."""\n    return FileResponse(EDITOR_FILE, media_type="text/html")
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
