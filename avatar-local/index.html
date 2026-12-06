@@ -120,7 +120,7 @@ photo.addEventListener('change',()=>{
 document.querySelectorAll('.style').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.style)));
 ['brightness','contrast','saturation','warmth'].forEach(id=>$(id).addEventListener('input',render));
 compare.addEventListener('input',render);
-$('reset').addEventListener('click',()=>{setPreset('cinematic');compare.value=100;$('status').textContent='Réglages réinitialisés.'});
+$('reset').addEventListener('click',()=>{setPreset('cinematic');compare.value=50;render();$('status').textContent='Réglages réinitialisés.'});
 $('download').addEventListener('click',()=>{
  if(!image)return;const v=values(),p=presets[selected],out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d');
  c.filter='brightness('+v.brightness+'%) contrast('+v.contrast+'%) saturate('+v.saturation+'%) sepia('+Math.max(0,v.warmth)/100+') hue-rotate('+(-v.warmth/3)+'deg)';c.drawImage(image,0,0,out.width,out.height);c.filter='none';c.fillStyle=p.overlay;c.fillRect(0,0,out.width,out.height);
