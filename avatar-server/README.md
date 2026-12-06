@@ -1,58 +1,46 @@
-# Vercel API deployment
+# XXXTRA Avatar — Vercel
 
-This directory is the lightweight HTTP bridge. It does not install PyTorch,
-Diffusers, Transformers, or model weights. Image generation runs in the separate
-Hugging Face ZeroGPU Space in the `zerogpu/` directory.
+## Éditeur local (sans inscription)
 
-## Vercel project settings
+L'éditeur photo autonome est servi par FastAPI sur `/` et `/editor`.
+Il fonctionne sans Hugging Face, sans jeton API et sans téléversement de photo.
+L'image est traitée dans le navigateur et l'export PNG est créé localement.
 
-- Framework preset: Other (or FastAPI, if detected by Vercel)
-- Root Directory: `avatar-server`
-- Install Command: leave the default
-- Build Command: leave empty/default for the Python function
+Le fichier `static/xxxtra-avatar.html` est inclus dans la fonction Python par
+`vercel.json` via `includeFiles`.
 
-Add these environment variables in the Vercel project:
+### Déploiement
 
-- `AVATAR_API_KEY`: a long random secret. The calling application sends it as
-  `Authorization: Bearer <secret>`.
-- `HF_SPACE_ID`: the Hugging Face Space identifier, for example
-  `your-huggingface-user/your-space-name`.
-- `HF_TOKEN`: optional for a public Space; required if the Space is private or
-  gated. Use a Hugging Face token with only the access it needs.
+- Importer le dépôt `dirtyking496/Xxxtra-gay`.
+- Choisir la branche `feature/xxxtra-local-editor`.
+- Définir `avatar-server` comme Root Directory.
+- Utiliser le runtime Python détecté par Vercel.
+- Déployer en Preview avant toute promotion en production.
+- Ouvrir l'URL Preview à la racine ou sur `/editor`.
 
-Redeploy after setting the variables.
+Aucune variable d'environnement n'est requise pour l'éditeur local.
 
-## Hugging Face setup
+## API de génération distante facultative
 
-1. Create an eligible Gradio Space and select ZeroGPU if available to the account.
-2. Copy the contents of the repository's `zerogpu/` directory into that Space.
-3. Wait for the Space to finish building and test its Gradio interface.
-4. Set `HF_SPACE_ID` in Vercel to that Space's exact owner/name.
+L'ancien endpoint `POST /api/avatar` reste disponible, mais il est séparé de
+l'éditeur local. Il nécessite :
 
-ZeroGPU availability and free compute are quota-limited and subject to Hugging
-Face eligibility. Do not assume unlimited free inference.
+- `AVATAR_API_KEY` : secret envoyé en Bearer.
+- `HF_SPACE_ID` : identifiant du Space Gradio.
+- `HF_TOKEN` : facultatif pour un Space public, sinon selon ses permissions.
 
-## API
+Sans ces variables, l'éditeur local continue de fonctionner; seule la génération
+distante demeure indisponible.
 
-- `GET /api/health`: reports whether the bridge has its required configuration.
-- `POST /api/avatar`: multipart fields `photo`, `style`, and `consent=true`.
-  Also requires `Authorization: Bearer <AVATAR_API_KEY>`.
+## Routes
 
-Supported styles:
-- `cinematic studio portrait`
-- `cyberpunk neon portrait`
-- `luxury gold fashion portrait`
-- `streetwear editorial portrait`
-- `blue holographic portrait`
-- `retro fashion portrait`
+- `GET /` et `GET /editor` : éditeur local.
+- `GET /api/health` : état de l'éditeur et de la configuration distante.
+- `POST /api/avatar` : génération distante facultative, consentement requis.
 
-The calling app must show a clear consent statement and send `consent=true`
-only after the user agrees. Generated images are returned as PNG with
-`Cache-Control: no-store`.
+## Limites
 
-## Validation
-
-After deployment, call `GET /api/health`. It should return `status: ok`,
-`space_configured: true`, and `api_key_configured: true`. Then test an avatar
-request with a real Hugging Face Space and a valid API key. A healthy endpoint
-alone does not prove GPU inference works.
+Les six styles locaux sont des filtres et des superpositions visuelles. Ils ne
+constituent pas une génération IA, ne reconstruisent pas le visage et ne créent
+pas de nouveaux détails. Pour une vraie transformation générative, il faudra un
+moteur de modèle séparé avec une capacité GPU suffisante.
