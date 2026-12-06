@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>XXXTRA Avatar — Studio local</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121725;--line:#273149;--muted:#9aa7bd;--orange:#ff7a32;--violet:#9b7cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#1c2440 0,transparent 48%),var(--bg);color:#f5f7ff;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:22px max(18px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:900;letter-spacing:.16em;font-size:22px}.brand span{color:var(--orange)}.sub{color:var(--muted);font-size:12px}
+main{max-width:1180px;margin:28px auto;padding:0 18px}.intro{margin-bottom:20px}.intro h1{font-size:clamp(25px,4vw,38px);margin:0 0 5px}.intro p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:18px}
+.panel{background:linear-gradient(160deg,#151d2e,#101522);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}
+.stage{min-height:380px;display:grid;place-items:center;position:relative;background:#080b12;border-radius:13px;overflow:hidden}
+canvas{display:block;max-width:100%;max-height:65vh;object-fit:contain}
+.placeholder{text-align:center;padding:36px;color:var(--muted)}.placeholder strong{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+button,.filebtn{border:1px solid var(--line);background:#202a3e;color:#fff;padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer}
+button.primary{background:linear-gradient(100deg,#ff7430,#e64e78);border:0}button:disabled{opacity:.4;cursor:not-allowed}
+input[type=file]{display:none}.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 18px}
+.style{padding:11px;text-align:left;background:#0d1320}.style[aria-pressed=true]{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset;background:#2a1d20}
+.style small{display:block;color:var(--muted);font-weight:400}
+.control{margin:15px 0}.control label{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;color:#dce3f2}.control input{width:100%;accent-color:var(--orange)}
+.note{color:var(--muted);font-size:12px;margin-top:14px}.status{min-height:22px;color:#ffb18a;font-size:13px;margin-top:9px}
+.compare{width:100%;margin-top:12px}.tag{font-size:11px;color:#aebbd0;text-transform:uppercase;letter-spacing:.12em}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.stage{min-height:300px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">XXXTRA<span> AVATAR</span></div><div class="sub">STUDIO DE RETOUCHE LOCAL</div></div><div class="sub">Traitement dans ce navigateur · aucune photo téléversée</div></header>
+<main>
+<section class="intro"><h1>Ton portrait. Ton style.</h1><p>Importe une photo, choisis un rendu, ajuste-le et exporte ton image.</p></section>
+<div class="layout">
+<section class="panel">
+<div class="tag">Aperçu du portrait</div>
+<div class="stage" id="stage"><div class="placeholder" id="placeholder"><strong>Ajoute une photo pour commencer</strong>JPG, PNG ou WebP · maximum 15 Mo</div><canvas id="canvas" hidden></canvas></div>
+<div class="actions"><label class="filebtn" for="photo">Importer une photo</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><button id="reset" disabled>Réinitialiser</button><button class="primary" id="download" disabled>Exporter PNG</button></div>
+<div class="control"><label for="compare">Comparaison avant / après <span id="compareVal">100 %</span></label><input id="compare" type="range" min="0" max="100" value="100" disabled></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</section>
+<aside class="panel">
+<div class="tag">01 · Choisir un style</div>
+<div class="styles" id="styles">
+<button class="style" data-style="cinematic" aria-pressed="true">Cinématique<small>Contraste studio, tons profonds</small></button>
+<button class="style" data-style="cyber" aria-pressed="false">Cyberpunk néon<small>Violet et cyan lumineux</small></button>
+<button class="style" data-style="gold" aria-pressed="false">Luxe doré<small>Chaleur et éclat doré</small></button>
+<button class="style" data-style="street" aria-pressed="false">Streetwear<small>Contraste éditorial urbain</small></button>
+<button class="style" data-style="holo" aria-pressed="false">Holographique bleu<small>Reflets froids et bleutés</small></button>
+<button class="style" data-style="retro" aria-pressed="false">Rétro<small>Couleurs vintage et grain léger</small></button>
+</div>
+<div class="tag">02 · Ajustements</div>
+<div class="control"><label for="brightness">Luminosité <output id="brightnessOut">100</output></label><input id="brightness" type="range" min="50" max="150" value="100"></div>
+<div class="control"><label for="contrast">Contraste <output id="contrastOut">100</output></label><input id="contrast" type="range" min="50" max="160" value="100"></div>
+<div class="control"><label for="saturation">Saturation <output id="saturationOut">100</output></label><input id="saturation" type="range" min="0" max="180" value="100"></div>
+<div class="control"><label for="warmth">Température <output id="warmthOut">0</output></label><input id="warmth" type="range" min="-40" max="40" value="0"></div>
+<p class="note">Les styles appliquent des filtres et des effets graphiques. Ils ne remplacent pas une IA générative et ne modifient pas la géométrie du visage. La photo originale reste dans la mémoire de cette page.</p>
+</aside>
+</div>
+</main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const photo=$('photo'),placeholder=$('placeholder'),compare=$('compare');
+let original=null,selected='cinematic',image=null;
+const presets={
+ cinematic:{brightness:96,contrast:122,saturation:92,warmth:5,overlay:'rgba(8,14,32,.13)'},
+ cyber:{brightness:104,contrast:125,saturation:145,warmth:-10,overlay:'rgba(30,100,255,.13)'},
+ gold:{brightness:108,contrast:112,saturation:112,warmth:24,overlay:'rgba(255,174,45,.15)'},
+ street:{brightness:96,contrast:145,saturation:82,warmth:0,overlay:'rgba(12,12,16,.08)'},
+ holo:{brightness:108,contrast:118,saturation:125,warmth:-24,overlay:'rgba(30,190,255,.15)'},
+ retro:{brightness:105,contrast:92,saturation:78,warmth:18,overlay:'rgba(184,120,64,.16)'}
+};
+function values(){return {brightness:+$('brightness').value,contrast:+$('contrast').value,saturation:+$('saturation').value,warmth:+$('warmth').value}}
+function setPreset(name){selected=name;document.querySelectorAll('.style').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===name)));const p=presets[name];for(const k of ['brightness','contrast','saturation','warmth'])$(k).value=p[k];render()}
+function render(){
+ if(!image)return;
+ const max=1200,scale=Math.min(1,max/Math.max(image.width,image.height));canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+ const v=values(),p=presets[selected];$('brightnessOut').value=v.brightness;$('contrastOut').value=v.contrast;$('saturationOut').value=v.saturation;$('warmthOut').value=v.warmth;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.filter='brightness('+v.brightness+'%) contrast('+v.contrast+'%) saturate('+v.saturation+'%) sepia('+Math.max(0,v.warmth)/100+') hue-rotate('+(-v.warmth/3)+'deg)';
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);ctx.filter='none';
+ const split=Math.round(canvas.width*(+compare.value/100));
+ const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+ // Apply a subtle style tint only to the edited portion; keep the left side as original for comparison.
+ const originalCanvas=document.createElement('canvas');originalCanvas.width=canvas.width;originalCanvas.height=canvas.height;
+ const oc=originalCanvas.getContext('2d');oc.drawImage(image,0,0,canvas.width,canvas.height);
+ const edited=ctx.getImageData(0,0,canvas.width,canvas.height);
+ const tint=document.createElement('canvas');tint.width=canvas.width;tint.height=canvas.height;const tc=tint.getContext('2d');tc.putImageData(edited,0,0);tc.fillStyle=p.overlay;tc.fillRect(0,0,canvas.width,canvas.height);
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(originalCanvas,0,0);ctx.save();ctx.beginPath();ctx.rect(0,0,split,canvas.height);ctx.clip();ctx.drawImage(tint,0,0);ctx.restore();
+ ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(split-1,0,2,canvas.height);
+ $('compareVal').textContent=compare.value+' %';canvas.hidden=false;placeholder.hidden=true;
+}
+photo.addEventListener('change',()=>{
+ const file=photo.files&&photo.files[0];if(!file)return;
+ if(file.size>15*1024*1024){$('status').textContent='Fichier trop volumineux (maximum 15 Mo).';photo.value='';return}
+ if(!file.type.startsWith('image/')){$('status').textContent='Format d’image non pris en charge.';return}
+ const url=URL.createObjectURL(file);const img=new Image();
+ img.onload=()=>{image=img;original=file;$('status').textContent='Photo chargée localement. Choisis un style.';$('download').disabled=false;$('reset').disabled=false;compare.disabled=false;render();URL.revokeObjectURL(url)};
+ img.onerror=()=>{$('status').textContent='Impossible de lire cette image.';URL.revokeObjectURL(url)};img.src=url;
+});
+document.querySelectorAll('.style').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.style)));
+['brightness','contrast','saturation','warmth'].forEach(id=>$(id).addEventListener('input',render));
+compare.addEventListener('input',render);
+$('reset').addEventListener('click',()=>{setPreset('cinematic');compare.value=100;$('status').textContent='Réglages réinitialisés.'});
+$('download').addEventListener('click',()=>{
+ if(!image)return;const v=values(),p=presets[selected],out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d');
+ c.filter='brightness('+v.brightness+'%) contrast('+v.contrast+'%) saturate('+v.saturation+'%) sepia('+Math.max(0,v.warmth)/100+') hue-rotate('+(-v.warmth/3)+'deg)';c.drawImage(image,0,0,out.width,out.height);c.filter='none';c.fillStyle=p.overlay;c.fillRect(0,0,out.width,out.height);
+ out.toBlob(blob=>{if(!blob){$('status').textContent='Échec de la création du PNG.';return}const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='xxxtra-avatar-'+selected+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('status').textContent='PNG exporté.'},'image/png');
+});
+setPreset('cinematic');
+})();
+</script>
+</body></html>
