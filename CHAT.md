@@ -14,6 +14,16 @@ Serveur sans dépendance : `npm start` (Node 22.13 ou plus récent), tests avec 
 
 Une seule instance du serveur doit utiliser la base.
 
+## Déployer (Railway)
+
+Utiliser `chat.Dockerfile` (le `Dockerfile` de la racine lance les avatars) :
+
+- Dockerfile path : `chat.Dockerfile`
+- Volume monté sur `/data`
+- Healthcheck : `/api/health`
+- Une seule réplique, dans une seule région
+- Variable secrète : `CHAT_ADMIN_TOKEN`
+
 ## Relier le site Netlify
 
 Le site appelle `/api/chat` sur son propre domaine. Une fois le serveur hébergé,
