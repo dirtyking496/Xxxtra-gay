@@ -1,0 +1,9 @@
+{
+  "name": "xxxtra-live-chat",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node xxxtra-chat-server.cjs",
+    "test": "node --test chat-tests/chat.test.cjs"
+  }
+}

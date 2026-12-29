@@ -1,5 +1,5 @@
-fastapi
-uvicorn[standard]
-python-multipart
-pillow
-gradio_client
+fastapi==0.170.1
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+pillow==13.0.0
+gradio_client==2.7.2

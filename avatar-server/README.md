@@ -27,10 +27,25 @@ l'éditeur local. Il nécessite :
 
 - `AVATAR_API_KEY` : secret envoyé en Bearer.
 - `HF_SPACE_ID` : identifiant du Space Gradio.
-- `HF_TOKEN` : facultatif pour un Space public, sinon selon ses permissions.
+- `HF_TOKEN` : jeton Hugging Face, facultatif pour un Space public, sinon selon ses permissions.
 
 Sans ces variables, l'éditeur local continue de fonctionner; seule la génération
 distante demeure indisponible.
+
+La photo est envoyée au Space comme fichier temporaire, puis supprimée du serveur
+avec le résultat. Après 180 secondes sans réponse, l'API renvoie une erreur 504.
+Les fonctions Vercel refusent par défaut les requêtes de plus de 4,5 Mo : réduire
+la photo côté navigateur avant l'envoi.
+
+## Tests
+
+```sh
+pip install -r requirements.txt gradio pytest httpx
+pytest
+```
+
+Les tests remplacent le Space par un serveur Gradio local. Ils n'exécutent pas
+Stable Diffusion.
 
 ## Routes
 
